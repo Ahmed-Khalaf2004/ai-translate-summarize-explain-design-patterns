@@ -11,9 +11,9 @@ import studio.domain.Customer;
 import studio.domain.Money;
 import studio.domain.Order;
 import studio.domain.OrderLine;
-import studio.notification.BillingLog;
-import studio.notification.CustomerInbox;
-import studio.notification.OpsScreen;
+import studio.observer.BillingLog;
+import studio.observer.CustomerInbox;
+import studio.observer.OpsScreen;
 import studio.service.AiService;
 import studio.strategy.PricingStrategy;
 
@@ -25,7 +25,8 @@ public class ConsoleApp {
             2 Add to cart          6 Cancel order
             3 Choose pricing       7 My inbox
             4 View cart            8 Operator: run next order
-            0 Exit                 9 Operator: screen and billing""";
+            0 Exit                 9 Operator: screen and billing
+                                   m Mute messages for an order""";
 
     private final Scanner in;
     private final PrintStream out;
@@ -78,6 +79,7 @@ public class ConsoleApp {
             case "7" -> printAll("Inbox", inbox.messages());
             case "8" -> runNext();
             case "9" -> showOperatorView();
+            case "m" -> muteOrder();
             default -> out.println("! Unknown option: " + choice);
         }
     }
@@ -122,6 +124,12 @@ public class ConsoleApp {
         cart = new Cart();
         out.println("Order #" + order.id() + " " + order.status() + ", "
                 + Money.format(order.totalCents()) + ". Balance " + Money.format(customer.balanceCents()));
+    }
+
+    private void muteOrder() {
+        Order order = desk.find(number("Order number"));
+        order.removeObserver(inbox);
+        out.println("You will get no more messages about order #" + order.id());
     }
 
     private void runNext() {

@@ -4,9 +4,9 @@ import java.util.List;
 import java.util.Scanner;
 import studio.domain.Catalogue;
 import studio.domain.Customer;
-import studio.notification.BillingLog;
-import studio.notification.CustomerInbox;
-import studio.notification.OpsScreen;
+import studio.observer.BillingLog;
+import studio.observer.CustomerInbox;
+import studio.observer.OpsScreen;
 import studio.strategy.BulkPricing;
 import studio.strategy.PricingStrategy;
 import studio.strategy.StandardPricing;
@@ -18,7 +18,7 @@ public class Main {
         CustomerInbox inbox = new CustomerInbox();
         OpsScreen opsScreen = new OpsScreen();
         BillingLog billingLog = new BillingLog();
-        OrderDesk desk = new OrderDesk(inbox, opsScreen, billingLog);
+        OrderDesk desk = new OrderDesk(List.of(inbox, opsScreen, billingLog));
         Customer customer = new Customer("Guest", 5000);
         // A new discount is one new class plus one entry in this list.
         List<PricingStrategy> pricings =

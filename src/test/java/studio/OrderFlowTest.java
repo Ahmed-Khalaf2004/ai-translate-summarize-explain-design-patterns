@@ -12,9 +12,9 @@ import studio.domain.Cart;
 import studio.domain.Customer;
 import studio.domain.Order;
 import studio.domain.OrderStatus;
-import studio.notification.BillingLog;
-import studio.notification.CustomerInbox;
-import studio.notification.OpsScreen;
+import studio.observer.BillingLog;
+import studio.observer.CustomerInbox;
+import studio.observer.OpsScreen;
 import studio.service.SummarizeService;
 import studio.service.TranslateService;
 
@@ -26,7 +26,7 @@ class OrderFlowTest {
     private OrderDesk desk;
 
     @BeforeEach
-    void createDesk() { desk = new OrderDesk(inbox, opsScreen, billingLog); }
+    void createDesk() { desk = new OrderDesk(List.of(inbox, opsScreen, billingLog)); }
 
     private Cart cartWith(String text) {
         Cart cart = new Cart();

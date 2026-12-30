@@ -1,4 +1,4 @@
-package studio.notification;
+package studio.observer;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -8,12 +8,13 @@ import studio.domain.Money;
 import studio.domain.Order;
 import studio.domain.OrderStatus;
 
-/** Money movements only. */
-public class BillingLog {
+/** ConcreteObserver: reacts to money movements only and ignores every other change. */
+public class BillingLog implements OrderObserver {
     private final List<String> entries = new ArrayList<>();
     private final Set<Integer> chargedOrders = new HashSet<>();
 
-    public void record(Order order) {
+    @Override
+    public void update(Order order) {
         if (order.status() == OrderStatus.PAID) {
             chargedOrders.add(order.id());
             entries.add("#" + order.id() + " charged " + Money.format(order.totalCents()));

@@ -1,14 +1,15 @@
-package studio.notification;
+package studio.observer;
 
 import java.util.ArrayList;
 import java.util.List;
 import studio.domain.Order;
 
-/** Messages the customer reads later. */
-public class CustomerInbox {
+/** ConcreteObserver: messages the customer reads later. */
+public class CustomerInbox implements OrderObserver {
     private final List<String> messages = new ArrayList<>();
 
-    public void tellCustomer(Order order) {
+    @Override
+    public void update(Order order) {
         messages.add("Order #" + order.id() + " is now " + order.status());
     }
 
