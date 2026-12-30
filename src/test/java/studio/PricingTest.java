@@ -6,6 +6,9 @@ import org.junit.jupiter.api.Test;
 import studio.domain.Cart;
 import studio.service.ReviewCodeService;
 import studio.service.SummarizeService;
+import studio.strategy.BulkPricing;
+import studio.strategy.PricingStrategy;
+import studio.strategy.StudentPricing;
 
 class PricingTest {
     private Cart cart(int summaries) {
@@ -21,17 +24,40 @@ class PricingTest {
     void studentPaysThirtyPercentLess() {
         Cart cart = cart(1);
         cart.add(new ReviewCodeService(), "code");
-        cart.setPlan("student");
+        cart.setPricingStrategy(new StudentPricing());
         assertEquals(770, cart.totalCents());
     }
 
     @Test
     void bulkStartsAtThreeServices() {
         Cart two = cart(2);
-        two.setPlan("bulk");
+        two.setPricingStrategy(new BulkPricing());
         assertEquals(600, two.totalCents());
         Cart three = cart(3);
-        three.setPlan("bulk");
+        three.setPricingStrategy(new BulkPricing());
         assertEquals(765, three.totalCents());
+    }
+
+    @Test
+    void pricingCanChangeWhileTheCartIsInUse() {
+        Cart cart = cart(3);
+        cart.setPricingStrategy(new StudentPricing());
+        assertEquals(630, cart.totalCents());
+        cart.setPricingStrategy(new BulkPricing());
+        assertEquals(765, cart.totalCents());
+    }
+
+    @Test
+    void cartAcceptsAPricingItHasNeverSeen() {
+        PricingStrategy oneDollarOff = new PricingStrategy() {
+            @Override
+            public String label() { return "one dollar off"; }
+
+            @Override
+            public int totalCents(int subtotalCents, int serviceCount) { return subtotalCents - 100; }
+        };
+        Cart cart = cart(1);
+        cart.setPricingStrategy(oneDollarOff);
+        assertEquals(200, cart.totalCents());
     }
 }

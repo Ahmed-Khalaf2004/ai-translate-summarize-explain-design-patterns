@@ -3,16 +3,20 @@ package studio.domain;
 import java.util.ArrayList;
 import java.util.List;
 import studio.service.AiService;
+import studio.strategy.PricingStrategy;
+import studio.strategy.StandardPricing;
 
+/** Context of the Strategy pattern: it knows that a price can be calculated, not how. */
 public class Cart {
     private final List<OrderLine> lines = new ArrayList<>();
-    private String plan = "standard";
+    private PricingStrategy pricing = new StandardPricing();
 
     public void add(AiService service, String input) { lines.add(new OrderLine(service, input)); }
 
-    public void setPlan(String plan) { this.plan = plan; }
+    /** Can be called at any time before the order is placed; the new total applies immediately. */
+    public void setPricingStrategy(PricingStrategy pricing) { this.pricing = pricing; }
 
-    public String plan() { return plan; }
+    public String pricingLabel() { return pricing.label(); }
 
     public int subtotalCents() {
         int sum = 0;
@@ -20,16 +24,7 @@ public class Cart {
         return sum;
     }
 
-    public int totalCents() {
-        int subtotal = subtotalCents();
-        if (plan.equals("student")) {
-            return subtotal - subtotal * 30 / 100;
-        } else if (plan.equals("bulk")) {
-            return lines.size() >= 3 ? subtotal - subtotal * 15 / 100 : subtotal;
-        } else {
-            return subtotal;
-        }
-    }
+    public int totalCents() { return pricing.totalCents(subtotalCents(), lines.size()); }
 
     public boolean isEmpty() { return lines.isEmpty(); }
 

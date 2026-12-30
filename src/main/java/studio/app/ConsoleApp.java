@@ -15,6 +15,7 @@ import studio.notification.BillingLog;
 import studio.notification.CustomerInbox;
 import studio.notification.OpsScreen;
 import studio.service.AiService;
+import studio.strategy.PricingStrategy;
 
 /** Text menu. It reads and prints only; decisions live in the domain classes. */
 public class ConsoleApp {
@@ -34,10 +35,12 @@ public class ConsoleApp {
     private final OpsScreen opsScreen;
     private final BillingLog billingLog;
     private final OrderDesk desk;
+    private final List<PricingStrategy> pricings;
     private Cart cart = new Cart();
 
     public ConsoleApp(Scanner in, PrintStream out, Catalogue catalogue, Customer customer,
-                      CustomerInbox inbox, OpsScreen opsScreen, BillingLog billingLog, OrderDesk desk) {
+                      CustomerInbox inbox, OpsScreen opsScreen, BillingLog billingLog, OrderDesk desk,
+                      List<PricingStrategy> pricings) {
         this.in = in;
         this.out = out;
         this.catalogue = catalogue;
@@ -46,6 +49,7 @@ public class ConsoleApp {
         this.opsScreen = opsScreen;
         this.billingLog = billingLog;
         this.desk = desk;
+        this.pricings = pricings;
     }
 
     public void run() {
@@ -98,12 +102,11 @@ public class ConsoleApp {
     }
 
     private void choosePricing() {
-        String plan = ask("Pricing (standard / student / bulk)");
-        if (plan == null || !List.of("standard", "student", "bulk").contains(plan)) {
-            throw new IllegalArgumentException("Unknown pricing: " + plan);
-        }
-        cart.setPlan(plan);
-        out.println("Pricing: " + plan);
+        for (int i = 0; i < pricings.size(); i++) out.println("  " + (i + 1) + ") " + pricings.get(i).label());
+        int number = number("Pricing number");
+        if (number < 1 || number > pricings.size()) throw new IllegalArgumentException("No pricing " + number);
+        cart.setPricingStrategy(pricings.get(number - 1));
+        out.println("Pricing: " + cart.pricingLabel());
     }
 
     private void showCart() {
@@ -111,7 +114,7 @@ public class ConsoleApp {
             out.println("  " + line.service().name() + "  " + Money.format(line.service().priceCents()));
         }
         out.println("  Subtotal " + Money.format(cart.subtotalCents()));
-        out.println("  Total    " + Money.format(cart.totalCents()) + "  (" + cart.plan() + ")");
+        out.println("  Total    " + Money.format(cart.totalCents()) + "  (" + cart.pricingLabel() + ")");
     }
 
     private void placeOrder() {
